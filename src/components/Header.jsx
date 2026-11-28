@@ -1,4 +1,4 @@
-import { Link, Navlink } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import { useThemeContext } from '@/contexts/ThemeContext';
 
 const NAV_ITEMS = [
@@ -11,6 +11,11 @@ const NAV_ITEMS = [
 
 export const Header = ({ cartCount = 0 }) => {
     const { theme, toggleTheme } = useThemeContext();
+
+    const isDark = theme === 'dark';
+    const logoSrc = isDark
+        ? '/assets/components/logo-for-dark.png'
+        : '/assets/components/logo-for-light.png';
 
     const getNavLinkClass = ({ isActive }) =>
     `whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
@@ -28,9 +33,11 @@ export const Header = ({ cartCount = 0 }) => {
                     className="order-1 flex items-center gap-2.5 text-espresso-brown no-underline dark:text-milk"
                 >
                     <img
-                        src="/assets/components/logo.png"
+                        src={logoSrc}
                         alt="Dolceamaro Caffè"
-                        className="h-10 w-10 shrink-0 scale-115 object-contain mix-blend-multiply sm:h-[52px] sm:w-[52px] sm:scale-125 dark:rounded-full dark:bg-milk/90 dark:p-1 dark:mix-blend-normal"
+                        className={`h-10 w-10 shrink-0 scale-115 object-contain sm:h-[52px] sm:w-[52px] sm:scale-125 ${
+                            isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
+                        }`}
                     />
                     <span className="inline-flex flex-col items-center gap-0.5 leading-none">
                         <span className="font-serif-brand text-[1.3rem] font-bold italic tracking-[-0.01em] sm:text-[1.55rem]">
