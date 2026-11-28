@@ -1,0 +1,75 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+
+    /* Warm Light Palette */
+    --color-milk: #FBF7F4;
+    --color-blush-oat: #E8D8CE;
+    --color-dusty-rose: #B98F88;
+    --color-cocoa-taupe: #7A6258;
+    --color-espresso-brown: #3B2F2A;
+    
+    /* Warm Dark-Roast Palette */
+    --color-roast-bg: #1E1714;
+    --color-roast-surface: #2A211D;
+    --color-roast-border: #463832;
+    --color-roast-muted: #C9B7AD;
+
+    /* Brand Fonts */
+    --font-serif-brand: 'Georgia', 'Times New Roman', 'Palatino Linotype', serif;
+    --font-sans-brand: 'Segoe UI', system-ui, -apple-system, sans-serif;
+
+    /* Hero & Slide Animations */
+    --animate-slide-fade-up: slideFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-slide-pop-in: slidePopIn 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+    --animate-hero-float: heroFloat 4.2s ease-in-out infinite;
+
+    @keyframes slideFadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes slidePopIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9) translateX(22px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateX(0);
+      }
+    }
+
+    heroFloat {
+      0%, 100% {
+        transform: translateY(0px);
+      }
+      50% {
+        transform: translateY(-9px);
+      }
+    }
+}
+
+@layer base {
+  body {
+    font-family: var(--font-sans-brand);
+    line-height: 1.5;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
