@@ -10,7 +10,7 @@ export const Layout = ({ children  }) => {
         data-theme={theme}
         className="flex min-h-screen flex-col bg-milk text-espresso-brown transition-colors duration-200 dark:bg-roast-bg dark:text-milk"
         >
-            <Header cartCount={0} />
+            <Header />
             <main className="flex-1">{children}</main>
             <Footer />
         </div>

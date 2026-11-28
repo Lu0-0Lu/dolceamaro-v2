@@ -1,5 +1,6 @@
 import { Link, NavLink } from 'react-router-dom';
 import { useThemeContext } from '@/contexts/ThemeContext';
+import { useCart } from '@/contexts/CartContext';
 
 const NAV_ITEMS = [
     { label: 'All Menu', to: '/' },
@@ -9,8 +10,9 @@ const NAV_ITEMS = [
     { label: 'Manage Menu', to: '/manage' },
 ];
 
-export const Header = ({ cartCount = 0 }) => {
+export const Header = () => {
     const { theme, toggleTheme } = useThemeContext();
+    const { cartCount } = useCart();
 
     const isDark = theme === 'dark';
     const logoSrc = isDark
