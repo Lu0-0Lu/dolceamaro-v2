@@ -6,8 +6,9 @@ import { formatPrice } from '@/utils/catalogHelpers';
 
 export const ProductCard = ({ product, className = '' }) => {
     const { dispatch } = useCart();
-    const options = product.options.length
-        ? product.options: [{ label: 'Regular', addonPrice: 0 }];
+    const options = product.options?.length
+        ? product.options 
+        : [{ label: 'Regular', addonPrice: 0 }];
 
     const [selectedIndex, setSelectedIndex] = useState (0);
     const [justAdded, setJustAdded] = useState(false);
@@ -35,7 +36,7 @@ export const ProductCard = ({ product, className = '' }) => {
             className={`flex flex-col justify-between rounded-xl border border-blush-oat bg-white p-4.5 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_24px_rgba(59,47,42,0.08)] dark:border-roast-border dark:bg-roast-surface ${className}`}
         >
             <div>
-                <div className="mb-4 flex h-[190px] w-full items-center justify-center rounded-lg bg-milk p-3 dark:ng-roast-bg">
+                <div className="mb-4 flex h-[190px] w-full items-center justify-center rounded-lg bg-milk p-3 dark:bg-roast-bg">
                     <ImageWithFallback 
                         src={product.image}
                         alt={product.name}
@@ -51,19 +52,19 @@ export const ProductCard = ({ product, className = '' }) => {
                     {product.name}
                 </h4>
 
-                <div className="mb4-4">
-                    <label 
-                    htmlFor={`opt-${product.id}`}
-                    className="mb-1 bloc text-xs text-cocoa-taupe dark:text-roast-muted"
+                <div className="mb-4">
+                    <label
+                        htmlFor={`opt-${product.id}`}
+                        className="mb-1 block text-xs text-cocoa-taupe dark:text-roast-muted"
                     >
                         {product.optionLabel || 'Options'}
                     </label>
-                    <select 
+                    <select
                         id={`opt-${product.id}`}
                         value={selectedIndex}
                         onChange={(e) => setSelectedIndex(Number(e.target.value))}
-                        className="w-full rounded-md border border-blush-oat bg-milk px-2.5 py-1.5 text-espresso-brown focus:border-dusty-rose focus:outline-none dark:border-roast-border dark:bg-roast-bg dark:text-milk"
-                        >
+                        className="w-full rounded-md border border-blush-oat bg-milk px-2.5 py-1.5 text-sm text-espresso-brown focus:border-dusty-rose focus:outline-none dark:border-roast-border dark:bg-roast-bg dark:text-milk"
+                    >
                             {options.map((opt, idx) => (
                                 <option key={opt.label} value={idx}>
                                     {opt.label}
@@ -87,7 +88,7 @@ export const ProductCard = ({ product, className = '' }) => {
                     className={`cursor-pointer rounded-md px-4 py-2  text-sm font-semibold transition-colors duration-200 ${
                         justAdded
                             ? 'bg-dusty-rose text-white'
-                            : 'bg-espresso-brown text-milk hover:text-white dark:bg-blush-oat dark:text-espresso-brown dark:hover:bg-dusty-rose dark:hover:text-white'
+                            : 'bg-espresso-brown text-milk hover:bg-dusty-rose hover:text-white dark:bg-blush-oat dark:text-espresso-brown dark:hover:bg-dusty-rose dark:hover:text-white'
                     }`}
                 >
                     {justAdded ? 'Added ✓' : 'Order'}

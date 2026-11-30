@@ -6,7 +6,7 @@ export const CategoryRow = ({ title, slug, products }) => {
     const trackRef = useRef(null);
 
     const handleScroll = (direction) => {
-        if (!tracRef.current) return;
+        if (!trackRef.current) return;
         const scrollAmount = trackRef.current.clientWidth * 0.85;
         trackRef.current.scrollBy({
             left: direction * scrollAmount,
