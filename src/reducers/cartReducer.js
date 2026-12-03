@@ -7,7 +7,7 @@ export const CART_ACTIONS = {
 };
 
 export const buildCartKey = (productId, optionLabel) =>
-    '${productId}::${optionLabel}';
+    `${productId}::${optionLabel}`;
 
 export const cartReducer = (cart, action) => {
     switch (action.type) {
