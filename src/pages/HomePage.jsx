@@ -1,10 +1,37 @@
-import catalogData from '@/data/products.json';
+import { useProducts } from '@/hooks/useProducts';
 import { HeroSlideshow } from '@/components/HeroSlideshow';
 import { CategoryRow } from '@/components/CategoryRow';
+import { Spinner } from '@/components/Spinner';
 import { CATEGORY_LIST } from '@/utils/catalogHelpers';
 
 export const HomePage = () => {
-    const products = catalogData.products;
+    const { products, loading, error, refetch } = useProducts();
+
+    if (loading) {
+        return <Spinner label="Brewing the Dolceamaro menu..." />;
+    }
+
+    if (error) {
+        return (
+            <section className="mx-auto max-w-[700px] px-6 py-20 text-center">
+                <h1 className="text-2xl font-bold text-espresso-brown dark:text-milk">
+                    Couldn&apos;t Load Menu
+                </h1>
+                <p className="mt-2 text-sm text-cocoa-taupe dark:text-roast-muted">
+                    {error} &mdash; make sure the API server is running (`npm start`).
+                </p>
+                <button
+                    type="button"
+                    onClick={refetch}
+                    className="mt-6 cursor-pointer rounded-lg bg-espresso-brown px-5 py-2.5 text-sm font-bold text-milk transition-colors hover:bg-dusty-rose dark:bg-blush-oat dark:text-espresso-brown dark:hover:bg-dusty-rose dark:hover:text-white"
+                >
+                    Retry
+                </button>
+            </section>
+        );
+    }
+    
+    
     const featuredSlides = products.filter((item) => item.featured);
     
     return (

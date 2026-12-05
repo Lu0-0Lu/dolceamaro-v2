@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import catalogData from '@/data/products.json';
+import { useProducts } from '@/hooks/useProducts';
 import { useCart } from '@/contexts/CartContext';
 import { CART_ACTIONS } from '@/reducers/cartReducer';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
 import { formatPrice } from '@/utils/catalogHelpers';
 
 export const CartPage = () => {
+    const { products } = useProducts();
     const { cart, dispatch, cartCount, cartTotal } = useCart();
     const [showClearWarning, setShowClearWarning] = useState(false);
     const [orderConfirmed, setOrderConfirmed] = useState(false);
@@ -19,7 +20,7 @@ export const CartPage = () => {
     };
 
     const handleOptionChange = (item, selectedLabel) => {
-        const product = catalogData.products.find((p) => p.id === item.id);
+        const product = products.find((p) => p.id === item.id);
         const newOption = product?.options?.find(
             (opt) => opt.label == selectedLabel
         );
@@ -145,7 +146,7 @@ export const CartPage = () => {
             {/* Cart Items Grid */}
             <div className="mb-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {cart.map((item) => {
-                    const catalogProduct = catalogData.products.find(
+                    const catalogProduct = products.find(
                         (p) => p.id === item.id
                     );
                     const availableOptions = catalogProduct?.options ?? [];

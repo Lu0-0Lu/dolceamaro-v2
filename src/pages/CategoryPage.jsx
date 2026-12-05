@@ -1,12 +1,14 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import catalogData from '@/data/products.json';
+import { useProducts } from '@/hooks/useProducts';
 import { ProductCard } from '@/components/ProductCard';
+import { Spinner } from '@/components/Spinner';
 import { CATEGORY_MAP } from '@/utils/catalogHelpers';
 
 export const CategoryPage = () => {
     const { category } = useParams();
     const [sortBy, setSortBy] = useState('default');
+    const { products, loading, error, refetch } = useProducts();
 
     const categoryName = CATEGORY_MAP[category];
 
@@ -29,7 +31,31 @@ export const CategoryPage = () => {
         );
     }
 
-    const filteredProducts = catalogData.products.filter(
+    if (loading) {
+        return <Spinner label="{`Loading ${categoryName}...`}" />;
+    }
+
+    if (error) {
+        return (
+            <section className="mx-auto max-w-[700px] px-6 py-20 text-center">
+                <h1 className="text-2xl font-bold text-espresso-brown dark:text-milk">
+                    Couldn&apos;t Load {categoryName}
+                </h1>
+                <p className="mt-2 text-sm text-cocoa-taupe dark:text-roast-muted">
+                    {error}
+                </p>
+                <button
+                    type="button"
+                    onClick={refetch}
+                    className="mt-6 cursor-pointer rounded-lg bg-espresso-brown px-5 py-2.5 text-sm font-bold text-milk transition-colors hover:bg-dusty-rose dark:bg-blush-oat dark:text-espresso-brown dark:hover:bg-dusty-rose dark:hover:text-white"
+                >
+                    Retry
+                </button>
+            </section>
+        );
+    }
+
+    const filteredProducts = products.filter(
         (item) => item.category === categoryName
     );
 
