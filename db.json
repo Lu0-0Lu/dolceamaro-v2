@@ -7,10 +7,22 @@
       "price": 165,
       "optionLabel": "Shots & Milk",
       "options": [
-        { "label": "Double Shot (Iced)", "addonPrice": 0 },
-        { "label": "Double Shot (Hot)", "addonPrice": 0 },
-        { "label": "Triple Shot", "addonPrice": 35 },
-        { "label": "Oat Milk", "addonPrice": 30 }
+        {
+          "label": "Double Shot (Iced)",
+          "addonPrice": 0
+        },
+        {
+          "label": "Double Shot (Hot)",
+          "addonPrice": 0
+        },
+        {
+          "label": "Triple Shot",
+          "addonPrice": 35
+        },
+        {
+          "label": "Oat Milk",
+          "addonPrice": 30
+        }
       ],
       "description": "Double-shot Moka-extracted espresso folded into velvety condensed milk with a sea-salt crema finish.",
       "image": "/assets/products/coffee/spanish-latte.png",
@@ -24,9 +36,18 @@
       "price": 120,
       "optionLabel": "Shots & Style",
       "options": [
-        { "label": "Double Shot (Hot)", "addonPrice": 0 },
-        { "label": "Double Shot (Iced)", "addonPrice": 0 },
-        { "label": "Triple Shot", "addonPrice": 35 }
+        {
+          "label": "Double Shot (Hot)",
+          "addonPrice": 0
+        },
+        {
+          "label": "Double Shot (Iced)",
+          "addonPrice": 0
+        },
+        {
+          "label": "Triple Shot",
+          "addonPrice": 35
+        }
       ],
       "description": "Rich, full-bodied single-origin espresso topped with filtered water, served pure and unsweetened.",
       "image": "/assets/products/coffee/americano.png",
@@ -39,9 +60,18 @@
       "price": 175,
       "optionLabel": "Shots & Drizzle",
       "options": [
-        { "label": "Double Shot", "addonPrice": 0 },
-        { "label": "Extra Caramel Drizzle", "addonPrice": 20 },
-        { "label": "Triple Shot", "addonPrice": 35 }
+        {
+          "label": "Double Shot",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Caramel Drizzle",
+          "addonPrice": 20
+        },
+        {
+          "label": "Triple Shot",
+          "addonPrice": 35
+        }
       ],
       "description": "Chilled fresh milk layered with espresso shots and finished with house-made butter caramel.",
       "image": "/assets/products/coffee/caramel-macchiato.png",
@@ -54,9 +84,18 @@
       "price": 160,
       "optionLabel": "Shots & Topping",
       "options": [
-        { "label": "Double Shot", "addonPrice": 0 },
-        { "label": "Roasted Hazelnut Crumb", "addonPrice": 25 },
-        { "label": "Oat Milk", "addonPrice": 30 }
+        {
+          "label": "Double Shot",
+          "addonPrice": 0
+        },
+        {
+          "label": "Roasted Hazelnut Crumb",
+          "addonPrice": 25
+        },
+        {
+          "label": "Oat Milk",
+          "addonPrice": 30
+        }
       ],
       "description": "Equal parts bold espresso and warm steamed milk infused with roasted hazelnut and dark cacao.",
       "image": "/assets/products/coffee/hazelnut-mocha.png",
@@ -69,9 +108,18 @@
       "price": 150,
       "optionLabel": "Shots & Milk",
       "options": [
-        { "label": "Double Ristretto", "addonPrice": 0 },
-        { "label": "Oat Milk", "addonPrice": 30 },
-        { "label": "Triple Ristretto", "addonPrice": 35 }
+        {
+          "label": "Double Ristretto",
+          "addonPrice": 0
+        },
+        {
+          "label": "Oat Milk",
+          "addonPrice": 30
+        },
+        {
+          "label": "Triple Ristretto",
+          "addonPrice": 35
+        }
       ],
       "description": "Double ristretto shots topped with silky steamed microfoam for a bold, balanced espresso profile.",
       "image": "/assets/products/coffee/velvet-flat-white.png",
@@ -84,9 +132,18 @@
       "price": 145,
       "optionLabel": "Dusting & Shots",
       "options": [
-        { "label": "Cocoa Dust", "addonPrice": 0 },
-        { "label": "Cinnamon Dust", "addonPrice": 0 },
-        { "label": "Extra Espresso Shot", "addonPrice": 35 }
+        {
+          "label": "Cocoa Dust",
+          "addonPrice": 0
+        },
+        {
+          "label": "Cinnamon Dust",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Espresso Shot",
+          "addonPrice": 35
+        }
       ],
       "description": "Classic equal-third balance of rich espresso, steamed milk, and airy milk foam.",
       "image": "/assets/products/coffee/italian-cappuccino.png",
@@ -99,9 +156,18 @@
       "price": 170,
       "optionLabel": "Topping & Shots",
       "options": [
-        { "label": "No Whip (Pure)", "addonPrice": 0 },
-        { "label": "Whipped Cream", "addonPrice": 20 },
-        { "label": "Extra Espresso Shot", "addonPrice": 35 }
+        {
+          "label": "No Whip (Pure)",
+          "addonPrice": 0
+        },
+        {
+          "label": "Whipped Cream",
+          "addonPrice": 20
+        },
+        {
+          "label": "Extra Espresso Shot",
+          "addonPrice": 35
+        }
       ],
       "description": "House espresso whisked with 70% dark chocolate ganache and steamed milk.",
       "image": "/assets/products/coffee/dark-choco-mocha.png",
@@ -114,9 +180,18 @@
       "price": 175,
       "optionLabel": "Shots & Milk",
       "options": [
-        { "label": "Double Shot + Fresh Milk", "addonPrice": 0 },
-        { "label": "Double Shot + Oat Milk", "addonPrice": 30 },
-        { "label": "Triple Shot + Oat Milk", "addonPrice": 55 }
+        {
+          "label": "Double Shot + Fresh Milk",
+          "addonPrice": 0
+        },
+        {
+          "label": "Double Shot + Oat Milk",
+          "addonPrice": 30
+        },
+        {
+          "label": "Triple Shot + Oat Milk",
+          "addonPrice": 55
+        }
       ],
       "description": "Chilled espresso shaken over ice with muscovado brown sugar, cinnamon, and a splash of milk.",
       "image": "/assets/products/coffee/brown-sugar.png",
@@ -129,9 +204,18 @@
       "price": 155,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Black Over Ice", "addonPrice": 0 },
-        { "label": "Sweet Cream Float", "addonPrice": 25 },
-        { "label": "Splash of Oat Milk", "addonPrice": 30 }
+        {
+          "label": "Black Over Ice",
+          "addonPrice": 0
+        },
+        {
+          "label": "Sweet Cream Float",
+          "addonPrice": 25
+        },
+        {
+          "label": "Splash of Oat Milk",
+          "addonPrice": 30
+        }
       ],
       "description": "Coarse-ground Benguet and Arabica beans steeped cold for 18 hours for low-acid chocolatey smoothness.",
       "image": "/assets/products/coffee/cold-brew.png",
@@ -144,9 +228,18 @@
       "price": 180,
       "optionLabel": "Shots & Garnish",
       "options": [
-        { "label": "Double Espresso Shot", "addonPrice": 0 },
-        { "label": "Crushed Pistachio", "addonPrice": 30 },
-        { "label": "Triple Shot", "addonPrice": 35 }
+        {
+          "label": "Double Espresso Shot",
+          "addonPrice": 0
+        },
+        {
+          "label": "Crushed Pistachio",
+          "addonPrice": 30
+        },
+        {
+          "label": "Triple Shot",
+          "addonPrice": 35
+        }
       ],
       "description": "A scoop of artisanal Madagascar vanilla gelato drowned in a piping-hot double shot of espresso.",
       "image": "/assets/products/coffee/coffee-affogato.png",
@@ -159,8 +252,14 @@
       "price": 210,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Chilled Classic", "addonPrice": 0 },
-        { "label": "Torched Brûlée Sugar Top", "addonPrice": 25 }
+        {
+          "label": "Chilled Classic",
+          "addonPrice": 0
+        },
+        {
+          "label": "Torched Brûlée Sugar Top",
+          "addonPrice": 25
+        }
       ],
       "description": "Creamy, crustless Spanish-style baked cheesecake with a deeply caramelized top and soft custard center.",
       "image": "/assets/products/dessert/basque-cheesecake.png",
@@ -174,8 +273,14 @@
       "price": 195,
       "optionLabel": "Finish",
       "options": [
-        { "label": "Classic Dutch Cocoa", "addonPrice": 0 },
-        { "label": "Extra Espresso Soak", "addonPrice": 25 }
+        {
+          "label": "Classic Dutch Cocoa",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Espresso Soak",
+          "addonPrice": 25
+        }
       ],
       "description": "Layers of Moka-espresso-soaked biscuits and whipped mascarpone cream finished with bitter Dutch cocoa.",
       "image": "/assets/products/dessert/tiramisu.png",
@@ -188,8 +293,14 @@
       "price": 135,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Room Temp", "addonPrice": 0 },
-        { "label": "Warmed + Vanilla Dip", "addonPrice": 25 }
+        {
+          "label": "Room Temp",
+          "addonPrice": 0
+        },
+        {
+          "label": "Warmed + Vanilla Dip",
+          "addonPrice": 25
+        }
       ],
       "description": "Soft, fudgy cocoa-crimson cookies rolled in powdered sugar with a crisp crackled crust.",
       "image": "/assets/products/dessert/velvet-crinkles.png",
@@ -202,8 +313,14 @@
       "price": 145,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Warmed Plain", "addonPrice": 0 },
-        { "label": "Toasted with Cultured Butter", "addonPrice": 20 }
+        {
+          "label": "Warmed Plain",
+          "addonPrice": 0
+        },
+        {
+          "label": "Toasted with Cultured Butter",
+          "addonPrice": 20
+        }
       ],
       "description": "Moist, thick-cut banana loaf studded with roasted walnuts and 70% dark chocolate chunks.",
       "image": "/assets/products/dessert/banana-choco-bread.png",
@@ -216,8 +333,14 @@
       "price": 130,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Warmed & Flaky", "addonPrice": 0 },
-        { "label": "With Whipped Butter & Berry Jam", "addonPrice": 30 }
+        {
+          "label": "Warmed & Flaky",
+          "addonPrice": 0
+        },
+        {
+          "label": "With Whipped Butter & Berry Jam",
+          "addonPrice": 30
+        }
       ],
       "description": "27-layer French-style laminated pastry baked fresh every morning until crisp and golden.",
       "image": "/assets/products/dessert/butter-croissant.png",
@@ -230,8 +353,14 @@
       "price": 150,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Room Temp", "addonPrice": 0 },
-        { "label": "Warmed (Melted Center)", "addonPrice": 15 }
+        {
+          "label": "Room Temp",
+          "addonPrice": 0
+        },
+        {
+          "label": "Warmed (Melted Center)",
+          "addonPrice": 15
+        }
       ],
       "description": "Flaky, buttery laminated dough wrapped around two rich dark chocolate batons.",
       "image": "/assets/products/dessert/chocolat.png",
@@ -244,8 +373,14 @@
       "price": 215,
       "optionLabel": "Topping",
       "options": [
-        { "label": "Standard Compote", "addonPrice": 0 },
-        { "label": "Extra Wild Blueberry Compote", "addonPrice": 30 }
+        {
+          "label": "Standard Compote",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Wild Blueberry Compote",
+          "addonPrice": 30
+        }
       ],
       "description": "Velvety baked cream cheese over a graham crust topped with house-simmered wild blueberry compote.",
       "image": "/assets/products/dessert/blueberry-cheesecake.png",
@@ -258,8 +393,14 @@
       "price": 155,
       "optionLabel": "Glaze & Warmth",
       "options": [
-        { "label": "Light Glaze", "addonPrice": 0 },
-        { "label": "Warmed + Extra Cream Cheese Glaze", "addonPrice": 25 }
+        {
+          "label": "Light Glaze",
+          "addonPrice": 0
+        },
+        {
+          "label": "Warmed + Extra Cream Cheese Glaze",
+          "addonPrice": 25
+        }
       ],
       "description": "Pillow-soft brioche rolled with brown butter, Ceylon cinnamon, and a light cream cheese glaze.",
       "image": "/assets/products/dessert/butter-cinnamon-roll.png",
@@ -272,8 +413,14 @@
       "price": 165,
       "optionLabel": "Garnish",
       "options": [
-        { "label": "Dark Chocolate Chips", "addonPrice": 0 },
-        { "label": "Roasted Crushed Pistachio", "addonPrice": 30 }
+        {
+          "label": "Dark Chocolate Chips",
+          "addonPrice": 0
+        },
+        {
+          "label": "Roasted Crushed Pistachio",
+          "addonPrice": 30
+        }
       ],
       "description": "Crunchy fried pastry shells piped to order with sweet ricotta cream and crushed pistachios.",
       "image": "/assets/products/dessert/sicillian-cannoli.png",
@@ -286,8 +433,14 @@
       "price": 125,
       "optionLabel": "Serving Style",
       "options": [
-        { "label": "Room Temp Chewy", "addonPrice": 0 },
-        { "label": "Warmed + Vanilla Gelato Scoop", "addonPrice": 50 }
+        {
+          "label": "Room Temp Chewy",
+          "addonPrice": 0
+        },
+        {
+          "label": "Warmed + Vanilla Gelato Scoop",
+          "addonPrice": 50
+        }
       ],
       "description": "Dense, crackly-top dark chocolate brownie finished with a pinch of Maldon sea salt flakes.",
       "image": "/assets/products/dessert/dark-brownie.png",
@@ -300,8 +453,14 @@
       "price": 265,
       "optionLabel": "Add-Ons",
       "options": [
-        { "label": "Regular Plate", "addonPrice": 0 },
-        { "label": "Extra Parmesan & Garlic Bread", "addonPrice": 45 }
+        {
+          "label": "Regular Plate",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Parmesan & Garlic Bread",
+          "addonPrice": 45
+        }
       ],
       "description": "Al dente fettuccine tossed in roasted garlic parmesan cream sauce, grilled chicken breast, and truffle oil.",
       "image": "/assets/products/pasta/chicken-alfredo.png",
@@ -315,8 +474,14 @@
       "price": 250,
       "optionLabel": "Add-Ons",
       "options": [
-        { "label": "Regular Plate", "addonPrice": 0 },
-        { "label": "Extra Parmesan & Garlic Bread", "addonPrice": 45 }
+        {
+          "label": "Regular Plate",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Parmesan & Garlic Bread",
+          "addonPrice": 45
+        }
       ],
       "description": "Slow-simmered minced beef ragù in San Marzano tomatoes, Italian herbs, and grated parmesan.",
       "image": "/assets/products/pasta/beef-bologne.png",
@@ -329,8 +494,14 @@
       "price": 275,
       "optionLabel": "Spice & Add-Ons",
       "options": [
-        { "label": "Mild Chili Flakes", "addonPrice": 0 },
-        { "label": "Extra Spicy + Garlic Bread", "addonPrice": 45 }
+        {
+          "label": "Mild Chili Flakes",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Spicy + Garlic Bread",
+          "addonPrice": 45
+        }
       ],
       "description": "Spaghetti sautéed in extra-virgin olive oil, toasted garlic chips, chili flakes, parsley, and seared shrimp.",
       "image": "/assets/products/pasta/shrimp-aglio.png",
@@ -343,8 +514,14 @@
       "price": 240,
       "optionLabel": "Add-Ons",
       "options": [
-        { "label": "Regular Plate", "addonPrice": 0 },
-        { "label": "Topped with Grilled Chicken", "addonPrice": 60 }
+        {
+          "label": "Regular Plate",
+          "addonPrice": 0
+        },
+        {
+          "label": "Topped with Grilled Chicken",
+          "addonPrice": 60
+        }
       ],
       "description": "Fresh sweet basil, pine nut, and parmesan pesto tossed with penne and tangy sundried tomatoes.",
       "image": "/assets/products/pasta/basil-pesto.png",
@@ -357,8 +534,14 @@
       "price": 260,
       "optionLabel": "Add-Ons",
       "options": [
-        { "label": "Regular Plate", "addonPrice": 0 },
-        { "label": "Extra Pecorino & Garlic Bread", "addonPrice": 45 }
+        {
+          "label": "Regular Plate",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Pecorino & Garlic Bread",
+          "addonPrice": 45
+        }
       ],
       "description": "Silky egg yolk and Pecorino Romano emulsion tossed with crispy cured beef bacon and freshly cracked black pepper.",
       "image": "/assets/products/pasta/carbonara.png",
@@ -372,12 +555,63 @@
       "price": 255,
       "optionLabel": "Spice & Add-Ons",
       "options": [
-        { "label": "Standard Heat", "addonPrice": 0 },
-        { "label": "Extra Fiery + Garlic Bread", "addonPrice": 45 }
+        {
+          "label": "Standard Heat",
+          "addonPrice": 0
+        },
+        {
+          "label": "Extra Fiery + Garlic Bread",
+          "addonPrice": 45
+        }
       ],
       "description": "Rigatoni coated in a garlicky, chili-infused crushed tomato sauce topped with herb-seasoned beef meatballs.",
       "image": "/assets/products/pasta/spicy-meatballs.png",
       "featured": false
+    },
+    {
+      "name": "test",
+      "category": "Coffee",
+      "price": 67,
+      "image": "/assets/placeholder.png",
+      "optionLabel": "Options",
+      "featured": false,
+      "options": [
+        {
+          "label": "Regular",
+          "addonPrice": 0
+        }
+      ],
+      "id": "WLM9X3D"
+    },
+    {
+      "name": "test2",
+      "category": "Sweets & Bread",
+      "price": 69,
+      "image": "/assets/placeholder.png",
+      "optionLabel": "Options",
+      "featured": false,
+      "options": [
+        {
+          "label": "Regular",
+          "addonPrice": 0
+        }
+      ],
+      "id": "riXTWut"
+    },
+    {
+      "name": "test3",
+      "category": "Pastas",
+      "price": 187,
+      "image": "/assets/placeholder.png",
+      "optionLabel": "Options",
+      "featured": false,
+      "options": [
+        {
+          "label": "Regular",
+          "addonPrice": 0
+        }
+      ],
+      "id": "1VT9pBj"
     }
   ]
 }

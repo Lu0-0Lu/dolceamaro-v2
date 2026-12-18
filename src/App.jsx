@@ -3,7 +3,9 @@ import { Layout } from '@/components/Layout';
 import { HomePage } from '@/pages/HomePage';
 import { CategoryPage } from '@/pages/CategoryPage';
 import { CartPage } from '@/pages/CartPage';
+import { ManagePage } from '@/pages/ManagePage';
 import { NotFoundPage } from '@/pages/NotFoundPage';
+
 
 function App() {
     return (
@@ -16,7 +18,7 @@ function App() {
                 />
                 <Route
                     path="/manage"
-                    element={<div className="mx-auto max-w-[1200px] px-6 py-10">CRUD Menu Manager (Coming Next)</div>}
+                    element={<ManagePage />}
                 />
                 <Route
                     path="/cart"

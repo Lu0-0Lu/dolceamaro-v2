@@ -35,5 +35,5 @@ export const  useProducts = () => {
         return () => controller.abort();
     }, [reloadKey]);
 
-    return { products, loading, error, refetch };
+    return { products, setProducts, loading, error, refetch };
 };
