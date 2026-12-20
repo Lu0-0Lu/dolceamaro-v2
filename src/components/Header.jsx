@@ -2,25 +2,31 @@ import { Link, NavLink } from 'react-router-dom';
 import { useThemeContext } from '@/contexts/ThemeContext';
 import { useCart } from '@/contexts/CartContext';
 
-const NAV_ITEMS = [
+const BASE_NAV_ITEMS = [
     { label: 'All Menu', to: '/' },
     { label: 'Coffee', to: '/category/coffee' },
     { label: 'Sweets & Bread', to: '/category/sweets-and-bread' },
     { label: 'Pastas', to: '/category/pastas' },
-    { label: 'Manage Menu', to: '/manage' },
 ];
+
+const ADMIN_NAV_ITEM = { label: 'Manage Menu', to: '/manage' };
 
 export const Header = () => {
     const { theme, toggleTheme } = useThemeContext();
     const { cartCount } = useCart();
 
     const isDark = theme === 'dark';
+    const showAdminLink = import.meta.env.VITE_SHOW_ADMIN_LINK === 'true';
+    const navItems = showAdminLink
+        ? [...BASE_NAV_ITEMS, ADMIN_NAV_ITEM]
+        : BASE_NAV_ITEMS;
+
     const logoSrc = isDark
         ? '/assets/components/logo-for-dark.png'
         : '/assets/components/logo-for-light.png';
 
     const getNavLinkClass = ({ isActive }) =>
-    `whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
+        `whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
             isActive
                 ? 'border-transparent bg-espresso-brown text-milk dark:bg-blush-oat dark:text-espresso-brown'
                 : 'border-transparent text-cocoa-taupe hover:bg-blush-oat hover:text-espresso-brown dark:text-roast-muted dark:hover:bg-roast-surface dark:hover:text-milk'
@@ -56,7 +62,7 @@ export const Header = () => {
                     aria-label="Main navigation"
                     className="no-scrollbar order-3 flex w-full flex-nowrap items-center justify-between gap-1 overflow-x-auto pt-1 md:order-2 md:w-auto md:flex-wrap md:justify-center md:gap-2 md:pt-0"
                 >
-                    {NAV_ITEMS.map(({ label, to }) => (
+                    {navItems.map(({ label, to }) => (
                         <NavLink
                             key={to}
                             to={to}
@@ -93,4 +99,3 @@ export const Header = () => {
         </header>
     );
 };
-

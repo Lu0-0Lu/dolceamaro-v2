@@ -1,6 +1,6 @@
 export const CART_ACTIONS = {
     ADD_ITEM: 'ADD_ITEM',
-    UPDATE_ITEM: 'UPDATE_QTY',
+    UPDATE_QTY: 'UPDATE_QTY',
     UPDATE_OPTION: 'UPDATE_OPTION',
     REMOVE_ITEM: 'REMOVE_ITEM',
     CLEAR_CART: 'CLEAR_CART',
@@ -12,9 +12,17 @@ export const buildCartKey = (productId, optionLabel) =>
 export const cartReducer = (cart, action) => {
     switch (action.type) {
         case CART_ACTIONS.ADD_ITEM: {
-            const { product, option } = action.payload;
-            const optionLabel = option?.label ?? 'Regular';
-            const addonPrice = Number(option?.addonPrice ?? 0);
+            const {
+                product,
+                option,
+                optionLabel: payloadOptionLabel,
+                addonPrice: payloadAddonPrice,
+                quantity = 1,
+            } = action.payload;
+
+            const optionLabel = payloadOptionLabel ?? option?.label ?? 'Regular';
+            const addonPrice = Number(payloadAddonPrice ?? option?.addonPrice ?? 0);
+            const addedQty = Math.max(1, Number(quantity) || 1);
             const cartKey = buildCartKey(product.id, optionLabel);
             const unitPrice = Number(product.price) + addonPrice;
 
@@ -23,7 +31,7 @@ export const cartReducer = (cart, action) => {
             if (existingItem) {
                 return cart.map((item) =>
                     item.cartKey === cartKey
-                        ? { ...item, quantity: item.quantity + 1 }
+                        ? { ...item, quantity: item.quantity + addedQty }
                         : item
                 );
             }
@@ -40,7 +48,7 @@ export const cartReducer = (cart, action) => {
                     optionLabel,
                     addonPrice,
                     unitPrice,
-                    quantity: 1,
+                    quantity: addedQty,
                 },
             ];
         }
@@ -76,25 +84,26 @@ export const cartReducer = (cart, action) => {
             if (matchingItem) {
                 return cart
                     .filter((item) => item.cartKey !== cartKey)
-                    .map((item) => 
+                    .map((item) =>
                         item.cartKey === newCartKey
                             ? {
-                                    ...item,
-                                    quantity: item.quantity + targetItem.quantity,
+                                  ...item,
+                                  quantity: item.quantity + targetItem.quantity,
                               }
                             : item
                     );
             }
 
-            // Otherwise, update the target item with the new option
+            // Otherwise, update the target item with the new option and unitPrice
             return cart.map((item) =>
                 item.cartKey === cartKey
                     ? {
-                            ...item,
-                            optionLabel: newLabel,
-                            addonPrice: newAddon,
-                            cartKey: newCartKey,
-                        }
+                          ...item,
+                          optionLabel: newLabel,
+                          addonPrice: newAddon,
+                          unitPrice: Number(targetItem.basePrice) + newAddon,
+                          cartKey: newCartKey,
+                      }
                     : item
             );
         }
@@ -108,6 +117,6 @@ export const cartReducer = (cart, action) => {
             return [];
 
         default:
-            throw new Error('Unknown action type: ${action.type}');
+            throw new Error(`Unknown action type: ${action.type}`);
     }
 };

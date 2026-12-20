@@ -2,12 +2,14 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useProducts } from '@/hooks/useProducts';
 import { ProductCard } from '@/components/ProductCard';
+import { ProductModal } from '@/components/ProductModal';
 import { Spinner } from '@/components/Spinner';
 import { CATEGORY_MAP } from '@/utils/catalogHelpers';
 
 export const CategoryPage = () => {
     const { category } = useParams();
     const [sortBy, setSortBy] = useState('default');
+    const [selectedProduct, setSelectedProduct] = useState(null);
     const { products, loading, error, refetch } = useProducts();
 
     const categoryName = CATEGORY_MAP[category];
@@ -32,7 +34,7 @@ export const CategoryPage = () => {
     }
 
     if (loading) {
-        return <Spinner label="{`Loading ${categoryName}...`}" />;
+        return <Spinner label={`Loading ${categoryName}...`} />;
     }
 
     if (error) {
@@ -110,9 +112,20 @@ export const CategoryPage = () => {
 
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
                 {sortedProducts.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+                    <ProductCard
+                        key={product.id}
+                        product={product}
+                        onOpenModal={setSelectedProduct}
+                    />
                 ))}
             </div>
+
+            <ProductModal
+                product={selectedProduct}
+                allProducts={products}
+                onSelectProduct={setSelectedProduct}
+                onClose={() => setSelectedProduct(null)}
+            />
         </section>
     );
 };

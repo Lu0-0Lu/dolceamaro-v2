@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ProductCard } from '@/components/ProductCard';
 
-export const CategoryRow = ({ title, slug, products }) => {
+export const CategoryRow = ({ title, slug, products, onOpenModal }) => {
     const trackRef = useRef(null);
 
     const handleScroll = (direction) => {
@@ -54,8 +54,9 @@ return (
                         <ProductCard
                             key={product.id}
                             product={product}
-                            className="w-[85%] shrink-0 snap-start sm:w-[calc((100%-1.5rem)/2)] lg:w-[calc((100%-4.5rem)/4)]"
-                        />
+                            onOpenModal={onOpenModal}
+                            className="w-[260px] shrink-0 snap-start sm:w-[270px]"
+                        />  
                     ))}
                 </div>
 

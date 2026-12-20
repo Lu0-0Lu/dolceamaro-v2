@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ProductModal } from '@/components/ProductModal';
 import { useProducts } from '@/hooks/useProducts';
 import { HeroSlideshow } from '@/components/HeroSlideshow';
 import { CategoryRow } from '@/components/CategoryRow';
@@ -6,6 +8,7 @@ import { CATEGORY_LIST } from '@/utils/catalogHelpers';
 
 export const HomePage = () => {
     const { products, loading, error, refetch } = useProducts();
+    const [selectedProduct, setSelectedProduct] = useState(null);
 
     if (loading) {
         return <Spinner label="Brewing the Dolceamaro menu..." />;
@@ -30,10 +33,9 @@ export const HomePage = () => {
             </section>
         );
     }
-    
-    
+
     const featuredSlides = products.filter((item) => item.featured);
-    
+
     return (
         <div>
             <HeroSlideshow slides={featuredSlides} />
@@ -59,10 +61,18 @@ export const HomePage = () => {
                             title={name}
                             slug={slug}
                             products={categoryProducts}
+                            onOpenModal={setSelectedProduct}
                         />
                     );
                 })}
             </div>
+
+            <ProductModal
+                product={selectedProduct}
+                allProducts={products}
+                onSelectProduct={setSelectedProduct}
+                onClose={() => setSelectedProduct(null)}
+            />
         </div>
     );
 };
