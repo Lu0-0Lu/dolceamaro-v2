@@ -15,14 +15,17 @@ const EMPTY_FORM = {
     options: [{ label: 'Regular', addonPrice: '0' }],
 };
 
-const CATEGORY_OPTIONS = CATEGORY_LIST.map(({ name }) => ({
-    value: name,
-    label: name,
-}));
-
-export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) => {
+export const ProductForm = ({
+    editingProduct,
+    categories = CATEGORY_LIST,
+    onSave,
+    onCancelEdit,
+    saving,
+}) => {
     const [formData, setFormData] = useState(EMPTY_FORM);
     const [errors, setErrors] = useState({});
+    const [addingCategory, setAddingCategory] = useState(false);
+    const [customCategory, setCustomCategory] = useState('');
     const [imageFile, setImageFile] = useState(null);
     const [imagePreview, setImagePreview] = useState('');
     const [heroFile, setHeroFile] = useState(null);
@@ -31,6 +34,11 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
 
     const imageInputRef = useRef(null);
     const heroInputRef = useRef(null);
+
+    const categoryOptions = categories.map(({ name }) => ({
+        value: name,
+        label: name,
+    }));
 
     const resetFileInputs = () => {
         setImageFile(null);
@@ -59,6 +67,8 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
         } else {
             setFormData(EMPTY_FORM);
         }
+        setAddingCategory(false);
+        setCustomCategory('');
         resetFileInputs();
         setErrors({});
     }, [editingProduct]);
@@ -97,6 +107,36 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
 
         if (errors[name]) {
             setErrors((prev) => ({ ...prev, [name]: '' }));
+        }
+    };
+
+    const handleToggleNewCategory = () => {
+        const next = !addingCategory;
+        setAddingCategory(next);
+        setCustomCategory('');
+
+        if (next) {
+            setFormData((prev) => ({ ...prev, category: '' }));
+        } else {
+            const existsInList = categories.some(
+                (cat) => cat.name === formData.category
+            );
+            if (!existsInList) {
+                setFormData((prev) => ({ ...prev, category: '' }));
+            }
+        }
+
+        if (errors.category) {
+            setErrors((prev) => ({ ...prev, category: '' }));
+        }
+    };
+
+    const handleCustomCategoryChange = (e) => {
+        const val = e.target.value;
+        setCustomCategory(val);
+        setFormData((prev) => ({ ...prev, category: val }));
+        if (errors.category) {
+            setErrors((prev) => ({ ...prev, category: '' }));
         }
     };
 
@@ -145,7 +185,9 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
     const formIsValid = () => {
         const nextErrors = {};
         if (!formData.name.trim()) nextErrors.name = 'Product name is required.';
-        if (!formData.category) nextErrors.category = 'Please choose a category.';
+        if (!formData.category.trim()) {
+            nextErrors.category = 'Please choose or enter a category.';
+        }
         if (!formData.price || Number(formData.price) <= 0) {
             nextErrors.price = 'Price must be greater than 0.';
         }
@@ -200,7 +242,7 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
         const payload = {
             ...(editingProduct ?? {}),
             name: formData.name.trim(),
-            category: formData.category,
+            category: formData.category.trim(),
             price: Number(formData.price),
             image: resolvedImage,
             heroImage: resolvedHeroImage,
@@ -214,6 +256,8 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
         const succeeded = await onSave(payload);
         if (succeeded && !editingProduct) {
             setFormData(EMPTY_FORM);
+            setAddingCategory(false);
+            setCustomCategory('');
             resetFileInputs();
         }
     };
@@ -247,18 +291,49 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Iced Caramel Macchiato"
+                    autoComplete="off"
                     error={errors.name}
                 />
 
-                <SelectInput
-                    name="category"
-                    label="Category"
-                    value={formData.category}
-                    onChange={handleChange}
-                    options={CATEGORY_OPTIONS}
-                    defaultOption="Choose a category"
-                    error={errors.category}
-                />
+                <div>
+                    <div className="mb-1 flex items-center justify-between">
+                        <label
+                            htmlFor={addingCategory ? 'customCategory' : 'category'}
+                            className="text-xs font-semibold text-cocoa-taupe dark:text-roast-muted"
+                        >
+                            Category
+                        </label>
+                        <button
+                            type="button"
+                            onClick={handleToggleNewCategory}
+                            className="cursor-pointer text-[11px] font-bold text-dusty-rose hover:underline"
+                        >
+                            {addingCategory ? 'Choose existing' : '+ New Category'}
+                        </button>
+                    </div>
+
+                    {addingCategory ? (
+                        <TextInput
+                            name="customCategory"
+                            label=""
+                            value={customCategory}
+                            onChange={handleCustomCategoryChange}
+                            placeholder="e.g. Matcha & Tea"
+                            autoComplete="off"
+                            error={errors.category}
+                        />
+                    ) : (
+                        <SelectInput
+                            name="category"
+                            label=""
+                            value={formData.category}
+                            onChange={handleChange}
+                            options={categoryOptions}
+                            defaultOption="Choose a category"
+                            error={errors.category}
+                        />
+                    )}
+                </div>
 
                 <TextInput
                     name="price"
@@ -267,6 +342,7 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                     value={formData.price}
                     onChange={handleChange}
                     placeholder="145"
+                    autoComplete="off"
                     error={errors.price}
                 />
 
@@ -277,12 +353,16 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                         value={formData.image}
                         onChange={handleChange}
                         placeholder="/assets/coffee/latte.png"
+                        autoComplete="off"
                     />
                     <div className="mt-2">
                         <div className="mb-1 flex items-center justify-between">
-                            <span className="text-[11px] font-semibold text-cocoa-taupe dark:text-roast-muted">
+                            <label
+                                htmlFor="product-image-file"
+                                className="text-[11px] font-semibold text-cocoa-taupe dark:text-roast-muted"
+                            >
                                 Or browse an image file
-                            </span>
+                            </label>
                             {imageFile && (
                                 <button
                                     type="button"
@@ -299,6 +379,8 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                             )}
                         </div>
                         <input
+                            id="product-image-file"
+                            name="productImageFile"
                             ref={imageInputRef}
                             type="file"
                             accept="image/*"
@@ -326,6 +408,7 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                     value={formData.optionLabel}
                     onChange={handleChange}
                     placeholder="Shots & Milk"
+                    autoComplete="off"
                 />
 
                 <div>
@@ -346,7 +429,11 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                         {formData.options.map((opt, index) => (
                             <div key={index} className="flex items-center gap-2">
                                 <input
+                                    id={`option-label-${index}`}
+                                    name={`optionLabel_${index}`}
                                     type="text"
+                                    autoComplete="off"
+                                    aria-label={`Option ${index + 1} label`}
                                     value={opt.label}
                                     onChange={(e) =>
                                         handleOptionChange(index, 'label', e.target.value)
@@ -355,8 +442,12 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                                     className="min-w-0 flex-1 rounded-lg border border-blush-oat bg-milk px-2.5 py-1.5 text-sm text-espresso-brown focus:border-dusty-rose focus:outline-none dark:border-roast-border dark:bg-roast-bg dark:text-milk"
                                 />
                                 <input
+                                    id={`option-price-${index}`}
+                                    name={`optionAddonPrice_${index}`}
                                     type="number"
                                     min="0"
+                                    autoComplete="off"
+                                    aria-label={`Option ${index + 1} add-on price`}
                                     value={opt.addonPrice}
                                     onChange={(e) =>
                                         handleOptionChange(
@@ -383,8 +474,12 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                     </div>
                 </div>
 
-                <label className="flex cursor-pointer items-center gap-2 text-sm text-espresso-brown dark:text-milk">
+                <label
+                    htmlFor="product-featured"
+                    className="flex cursor-pointer items-center gap-2 text-sm text-espresso-brown dark:text-milk"
+                >
                     <input
+                        id="product-featured"
                         type="checkbox"
                         name="featured"
                         checked={formData.featured}
@@ -414,6 +509,7 @@ export const ProductForm = ({ editingProduct, onSave, onCancelEdit, saving }) =>
                     </div>
                     <input
                         id="hero-image-file"
+                        name="heroImageFile"
                         ref={heroInputRef}
                         type="file"
                         accept="image/*"

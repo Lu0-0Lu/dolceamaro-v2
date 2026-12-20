@@ -1,13 +1,114 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useCart } from '@/contexts/CartContext';
 import { CART_ACTIONS } from '@/reducers/cartReducer';
 import { ImageWithFallback } from '@/components/ImageWithFallback';
-import { formatPrice } from '@/utils/catalogHelpers';
+import { Price } from '@/components/Price';
 
-export const HeroSlideshow = ({ slides = []}) => {
+const getCircularOffset = (index, activeIndex, total) => {
+    let diff = index - activeIndex;
+    const half = total / 2;
+
+    if (diff > half) diff -= total;
+    if (diff < -half) diff += total;
+
+    return diff;
+};
+
+const getSlideMotionData = (offset, stageWidth, total) => {
+    const abs = Math.abs(offset);
+    const sign = Math.sign(offset);
+    const isMobile = stageWidth < 640;
+    const isTablet = stageWidth >= 640 && stageWidth < 1024;
+    const transition =
+        'transform 600ms cubic-bezier(0.22, 1, 0.36, 1), opacity 480ms ease, filter 480ms ease';
+
+    if (abs === 0) {
+        return {
+            filterClass: 'hero-slide-active',
+            style: {
+                transform: 'translate3d(0px, 0px, 0px) scale(1)',
+                opacity: 1,
+                zIndex: 30,
+                pointerEvents: 'auto',
+                transition,
+            },
+        };
+    }
+
+    if (abs === 1) {
+        const x = Math.round(
+            sign * stageWidth * (isMobile ? 0.36 : isTablet ? 0.3 : 0.25)
+        );
+        const y = isMobile ? 12 : 16;
+        const scale = isMobile ? 0.54 : isTablet ? 0.66 : 0.74;
+        return {
+            filterClass: 'hero-slide-near',
+            style: {
+                transform: `translate3d(${x}px, ${y}px, 0px) scale(${scale})`,
+                opacity: isMobile ? 0.52 : 0.72,
+                zIndex: 20,
+                pointerEvents: 'auto',
+                transition,
+            },
+        };
+    }
+
+    if (abs === 2 && !isMobile && total >= 5) {
+        const x = Math.round(sign * stageWidth * (isTablet ? 0.49 : 0.44));
+        const scale = isTablet ? 0.42 : 0.48;
+        return {
+            filterClass: 'hero-slide-far',
+            style: {
+                transform: `translate3d(${x}px, 28px, 0px) scale(${scale})`,
+                opacity: isTablet ? 0.25 : 0.32,
+                zIndex: 10,
+                pointerEvents: 'none',
+                transition,
+            },
+        };
+    }
+
+    const x = Math.round(sign * stageWidth * (abs === 2 ? 0.54 : 0.64));
+    return {
+        filterClass: 'hero-slide-hidden',
+        style: {
+            transform: `translate3d(${x}px, 34px, 0px) scale(0.24)`,
+            opacity: 0,
+            zIndex: 0,
+            pointerEvents: 'none',
+            transition,
+        },
+    };
+};
+
+export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
     const { dispatch } = useCart();
     const [activeIndex, setActiveIndex] = useState(0);
     const [isPaused, setIsPaused] = useState(false);
+    const [justAddedId, setJustAddedId] = useState(null);
+    const [stageWidth, setStageWidth] = useState(1280);
+
+    const stageRef = useRef(null);
+    const addedTimerRef = useRef(null);
+    const touchStartXRef = useRef(null);
+
+    const currentIndex = slides.length ? activeIndex % slides.length : 0;
+    const currentSlide = slides[currentIndex];
+
+    useEffect(() => {
+        const el = stageRef.current;
+        if (!el) return;
+
+        const measure = () => {
+            if (el.clientWidth > 0) setStageWidth(el.clientWidth);
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(el);
+
+        return () => observer.disconnect();
+    }, [slides.length]);
 
     useEffect(() => {
         if (slides.length <= 1 || isPaused) return;
@@ -17,12 +118,16 @@ export const HeroSlideshow = ({ slides = []}) => {
         }, 5000);
 
         return () => clearInterval(intervalId);
-    }, [slides.length, isPaused]);
+    }, [slides.length, isPaused, currentIndex]);
+
+    useEffect(() => {
+        return () => {
+            if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+        };
+    }, []);
 
     if (slides.length === 0) return null;
 
-    const currentIndex = activeIndex % slides.length;
-    const currentSlide = slides[currentIndex];
     const defaultOption = currentSlide.options?.[0] ?? {
         label: 'Regular',
         addonPrice: 0,
@@ -36,98 +141,278 @@ export const HeroSlideshow = ({ slides = []}) => {
         setActiveIndex((prev) => (prev + 1) % slides.length);
     };
 
+    const handleKeyDown = (e) => {
+        if (slides.length <= 1) return;
+        if (e.key === 'ArrowLeft') {
+            e.preventDefault();
+            handlePrev();
+        } else if (e.key === 'ArrowRight') {
+            e.preventDefault();
+            handleNext();
+        }
+    };
+
+    const handleTouchStart = (e) => {
+        touchStartXRef.current = e.touches[0]?.clientX ?? null;
+    };
+
+    const handleTouchEnd = (e) => {
+        if (touchStartXRef.current === null || slides.length <= 1) return;
+        const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+        const deltaX = endX - touchStartXRef.current;
+        touchStartXRef.current = null;
+
+        if (Math.abs(deltaX) < 45) return;
+        if (deltaX < 0) handleNext();
+        else handlePrev();
+    };
+
     const handleQuickOrder = () => {
         dispatch({
             type: CART_ACTIONS.ADD_ITEM,
             payload: { product: currentSlide, option: defaultOption },
         });
+
+        setJustAddedId(currentSlide.id);
+        if (addedTimerRef.current) clearTimeout(addedTimerRef.current);
+        addedTimerRef.current = setTimeout(() => {
+            setJustAddedId(null);
+        }, 1200);
     };
+
+    const isJustAdded = justAddedId === currentSlide.id;
 
     return (
         <section
+            tabIndex={0}
+            aria-roledescription="carousel"
+            aria-label="Featured menu items"
+            onKeyDown={handleKeyDown}
             onMouseEnter={() => setIsPaused(true)}
             onMouseLeave={() => setIsPaused(false)}
-            className="relative overflow-hidden bg-gradient-to-br from-espresso-brown to-cocoa-taupe text-milk dark:from-roast-surface dark:to-roast-bg"
+            onTouchStart={handleTouchStart}
+            onTouchEnd={handleTouchEnd}
+            className="relative flex h-[560px] w-full flex-col overflow-hidden bg-gradient-to-b from-[#EDE0D3] via-[#F5ECE3] to-transparent text-espresso-brown focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/50 sm:h-[620px] lg:h-[660px] xl:h-[680px] dark:from-[#211713] dark:via-[#1b1310] dark:to-transparent dark:text-milk"
         >
-            <div className="mx-auto flex min-h-[360px] max-w-[1200px] flex-col items-center justify-between gap-6 px-9 py-8 text-center md:min-h-[410px] md:flex-row md:gap-10 md:px-18 md:py-11 md:text-left">
-                {/* Animated Slide Text */}
+            {/* Subtle theme-aware spotlight behind the active product */}
+            <div
+                aria-hidden="true"
+                className="pointer-events-none absolute left-1/2 top-[34%] h-[420px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72)_0%,rgba(232,216,206,0.32)_48%,transparent_72%)] sm:w-[860px] dark:bg-[radial-gradient(ellipse_at_center,rgba(205,156,140,0.16)_0%,rgba(140,94,74,0.06)_48%,transparent_72%)]"
+            />
+
+            {/* Full-Bleed Depth-Stack Visual Stage */}
+            <div
+                ref={stageRef}
+                className="relative mt-3 h-[265px] w-full shrink-0 sm:mt-4 sm:h-[320px] lg:h-[360px] xl:h-[380px]"
+            >
+                {/* Grounded contact shadow beneath the active item */}
                 <div
-                    key={`text-${currentSlide.id}`}
-                    className="animate-slide-fade-up z-10 max-w-[530px]"
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-2 left-1/2 z-10 h-7 w-[170px] -translate-x-1/2 rounded-full bg-espresso-brown/20 blur-xl sm:bottom-3 sm:h-9 sm:w-[230px] lg:w-[280px] dark:bg-black/55"
+                />
+
+                {/* Persistent Slide Track */}
+                {slides.map((slide, idx) => {
+                    const offset = getCircularOffset(
+                        idx,
+                        currentIndex,
+                        slides.length
+                    );
+                    const isActive = offset === 0;
+                    const isAdjacent = Math.abs(offset) === 1;
+                    const { filterClass, style: slideStyle } = getSlideMotionData(
+                        offset,
+                        stageWidth,
+                        slides.length
+                    );
+                    const hasCustomHero = Boolean(slide.heroImage);
+                    const displaySrc = slide.heroImage || slide.image;
+
+                    return (
+                        <div
+                            key={slide.id}
+                            className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                        >
+                            <button
+                                type="button"
+                                tabIndex={isActive || isAdjacent ? 0 : -1}
+                                aria-hidden={!isActive && !isAdjacent}
+                                aria-label={
+                                    isActive
+                                        ? `View options for ${slide.name}`
+                                        : `View ${slide.name}`
+                                }
+                                onClick={() => {
+                                    if (isActive) onOpenModal?.(slide);
+                                    else if (isAdjacent) setActiveIndex(idx);
+                                }}
+                                style={slideStyle}
+                                className={`${filterClass} flex h-[225px] w-[225px] items-center justify-center bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose sm:h-[285px] sm:w-[285px] lg:h-[335px] lg:w-[335px] xl:h-[360px] xl:w-[360px] ${
+                                    isActive || isAdjacent
+                                        ? 'cursor-pointer'
+                                        : 'cursor-default'
+                                } ${hasCustomHero ? 'dark:mix-blend-lighten' : ''}`}
+                            >
+                                <ImageWithFallback
+                                    src={displaySrc}
+                                    alt={slide.name}
+                                    className={`h-full w-full object-contain transition-transform duration-300 ${
+                                        isActive
+                                            ? 'hero-cutout-active hover:scale-[1.04]'
+                                            : 'hero-cutout-peek hover:scale-105'
+                                    }`}
+                                />
+                            </button>
+                        </div>
+                    );
+                })}
+
+                {/* Theme-aware left/right edge fade */}
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 left-0 z-30 hidden w-24 bg-gradient-to-r from-[#F5ECE3]/90 to-transparent sm:block dark:from-[#18110e]/85"
+                />
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 right-0 z-30 hidden w-24 bg-gradient-to-l from-[#F5ECE3]/90 to-transparent sm:block dark:from-[#18110e]/85"
+                />
+
+                {/* Mobile-only stage arrows */}
+                {slides.length > 1 && (
+                    <div className="sm:hidden">
+                        <button
+                            type="button"
+                            onClick={handlePrev}
+                            aria-label="Previous slide"
+                            className="absolute left-2 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/80 text-espresso-brown backdrop-blur-sm active:scale-90 dark:border-blush-oat/35 dark:bg-black/35 dark:text-milk"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            >
+                                <path d="M19 12H5M11 6l-6 6 6 6" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleNext}
+                            aria-label="Next slide"
+                            className="absolute right-2 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/80 text-espresso-brown backdrop-blur-sm active:scale-90 dark:border-blush-oat/35 dark:bg-black/35 dark:text-milk"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="h-4 w-4"
+                            >
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </button>
+                    </div>
+                )}
+            </div>
+
+            {/* Copy + Solo Order Now CTA; desktop arrows flank the open space beside the text */}
+            <div className="relative mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center justify-between px-4 pb-6 pt-2 text-center sm:px-20 sm:pb-7 lg:pb-8">
+                {slides.length > 1 && (
+                    <>
+                        <button
+                            type="button"
+                            onClick={handlePrev}
+                            aria-label="Previous slide"
+                            className="absolute left-5 top-[38%] hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/75 text-espresso-brown backdrop-blur-sm transition-all hover:border-espresso-brown hover:bg-espresso-brown hover:text-milk active:scale-90 sm:flex lg:h-12 lg:w-12 dark:border-blush-oat/35 dark:bg-black/25 dark:text-milk dark:hover:border-blush-oat dark:hover:bg-blush-oat dark:hover:text-espresso-brown"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                            >
+                                <path d="M19 12H5M11 6l-6 6 6 6" />
+                            </svg>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={handleNext}
+                            aria-label="Next slide"
+                            className="absolute right-5 top-[38%] hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/75 text-espresso-brown backdrop-blur-sm transition-all hover:border-espresso-brown hover:bg-espresso-brown hover:text-milk active:scale-90 sm:flex lg:h-12 lg:w-12 dark:border-blush-oat/35 dark:bg-black/25 dark:text-milk dark:hover:border-blush-oat dark:hover:bg-blush-oat dark:hover:text-espresso-brown"
+                        >
+                            <svg
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2.2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                                className="h-5 w-5"
+                            >
+                                <path d="M5 12h14M13 6l6 6-6 6" />
+                            </svg>
+                        </button>
+                    </>
+                )}
+
+                <div
+                    key={`meta-${currentSlide.id}`}
+                    className="animate-hero-copy flex max-w-[680px] flex-1 flex-col items-center justify-center"
                 >
-                    <span className="mb-3.5 inline-block rounded-full bg-dusty-rose px-3.5 py-1 text-xs font-bold uppercase tracking-[0.08em] text-white">
-                        Featured &bull; {currentSlide.category}
+                    <span className="inline-block rounded-full bg-dusty-rose/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-espresso-brown ring-1 ring-dusty-rose/40 dark:bg-dusty-rose/25 dark:text-blush-oat">
+                        {currentSlide.category}
                     </span>
 
-                    <h1 className="mb-3.5 text-[1.75rem] font-bold leading-tight md:text-[2.5rem]">
+                    <h1 className="mt-2.5 line-clamp-2 text-[1.75rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.35rem] lg:text-[2.85rem]">
                         {currentSlide.name}
                     </h1>
 
-                    <p className="mb-6 text-base text-blush-oat">
-                        {currentSlide.description}
-                    </p>
+                    {currentSlide.description && (
+                        <p className="mt-2 line-clamp-2 max-w-[540px] text-sm leading-relaxed text-cocoa-taupe sm:text-[15px] dark:text-blush-oat/85">
+                            {currentSlide.description}
+                        </p>
+                    )}
+                </div>
 
+                <div className="shrink-0 pt-4">
                     <button
                         type="button"
                         onClick={handleQuickOrder}
-                        className="cursor-pointer rounded-lg bg-dusty-rose px-7 py-3 text-sm font-bold text-white shadow-[0_6px_18px_rgba(0,0,0,0.22)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-blush-oat hover:text-espresso-brown"
+                        className={`inline-flex h-12 cursor-pointer items-center justify-center gap-2 rounded-full px-8 text-sm font-extrabold shadow-[0_8px_20px_rgba(59,47,42,0.18)] transition-all duration-200 hover:-translate-y-0.5 active:scale-95 sm:px-9 sm:text-[15px] dark:shadow-[0_10px_24px_rgba(0,0,0,0.28)] ${
+                            isJustAdded
+                                ? 'animate-quick-pop bg-dusty-rose text-white'
+                                : 'bg-espresso-brown text-milk hover:bg-dusty-rose dark:bg-blush-oat dark:text-espresso-brown dark:hover:bg-white'
+                        }`}
                     >
-                        Order Now &bull; {formatPrice(currentSlide.price)}
+                        {isJustAdded ? (
+                            <span>Added to Cart &#10003;</span>
+                        ) : (
+                            <>
+                                <span>Order Now</span>
+                                <span aria-hidden="true" className="opacity-40">
+                                    &bull;
+                                </span>
+                                <Price
+                                    amount={currentSlide.price}
+                                    symbolClassName="opacity-75"
+                                />
+                            </>
+                        )}
                     </button>
-                </div>
-
-                {/* Popped Floating Hero Visual */}
-                <div
-                    key={`img-${currentSlide.id}`}
-                    className="animate-slide-pop-in relative flex shrink-0 items-center justify-center md:w-[390px]"
-                >
-                    <div className="pointer-events-none absolute h-[220px] w-[220px] rounded-full bg-[radial-gradient(circle,rgba(232,216,206,0.22)_0%,rgba(232,216,206,0)_72%)] md:h-[310px] md:w-[310px]" />
-                    <ImageWithFallback
-                        src={currentSlide.heroImage || currentSlide.image}
-                        alt={currentSlide.name}
-                        className="animate-hero-float relative z-10 h-[220px] w-[220px] object-contain mix-blend-lighten drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] transition-transform duration-300 hover:scale-105 md:h-[350px] md:w-[350px]"
-                    />
                 </div>
             </div>
-
-            {/* Prev / Next Arrows */}
-            {slides.length > 1 && (
-                <>
-                    <button
-                        type="button"
-                        onClick={handlePrev}
-                        aria-label="Previous slide"
-                        className="absolute left-0 top-1/2 z-10 h-[46px] w-[42px] -translate-y-1/2 cursor-pointer rounded-r-md bg-blush-oat/20 text-xl text-milk transition-colors hover:bg-dusty-rose"
-                    >
-                        &#8249;
-                    </button>
-                    <button
-                        type="button"
-                        onClick={handleNext}
-                        aria-label="Next slide"
-                        className="absolute right-0 top-1/2 z-10 h-[46px] w-[42px] -translate-y-1/2 cursor-pointer rounded-l-md bg-blush-oat/20 text-xl text-milk transition-colors hover:bg-dusty-rose"
-                    >
-                        &#8250;
-                    </button>
-
-                    {/* Slide Dots */}
-                    <div className="flex justify-center gap-2 pb-5">
-                        {slides.map((slide, idx) => (
-                            <button
-                                key={slide.id}
-                                type="button"
-                                onClick={() => setActiveIndex(idx)}
-                                aria-label={`Go to slide ${idx + 1}`}
-                                className={`h-2.5 cursor-pointer rounded-full transition-all duration-200 ${
-                                    idx === currentIndex
-                                        ? 'w-6 bg-blush-oat'
-                                        : 'w-2.5 bg-milk/35 hover:bg-milk/60'
-                                }`}
-                            />
-                        ))}
-                    </div>
-                </>
-            )}
         </section>
     );
 };

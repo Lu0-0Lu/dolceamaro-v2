@@ -3,10 +3,8 @@ import { useThemeContext } from '@/contexts/ThemeContext';
 import { useCart } from '@/contexts/CartContext';
 
 const BASE_NAV_ITEMS = [
-    { label: 'All Menu', to: '/' },
-    { label: 'Coffee', to: '/category/coffee' },
-    { label: 'Sweets & Bread', to: '/category/sweets-and-bread' },
-    { label: 'Pastas', to: '/category/pastas' },
+    { label: 'Home', to: '/' },
+    { label: 'Menu', to: '/menu' },
 ];
 
 const ADMIN_NAV_ITEM = { label: 'Manage Menu', to: '/manage' };
@@ -33,8 +31,8 @@ export const Header = () => {
         }`;
 
     return (
-        <header className="sticky top-0 z-50 border-b border-blush-oat bg-milk transition-colors duration-200 dark:border-roast-border dark:bg-roast-bg">
-            <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:gap-4 sm:px-6 sm:py-3.5">
+        <header className="sticky top-0 z-50 border-b border-blush-oat/80 bg-milk/85 backdrop-blur-md transition-colors duration-200 dark:border-roast-border dark:bg-roast-bg/85">
+            <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-10">
                 {/* Brand Logo */}
                 <Link
                     to="/"
@@ -78,22 +76,83 @@ export const Header = () => {
                 <div className="order-2 flex items-center gap-2 md:order-3">
                     <button
                         type="button"
+                        role="switch"
+                        aria-checked={isDark}
+                        aria-label={isDark ? 'Dark mode on, switch to light mode' : 'Light mode on, switch to dark mode'}
+                        title={isDark ? 'Dark mode active' : 'Light mode active'}
                         onClick={toggleTheme}
-                        aria-label="Toggle color theme"
-                        className="cursor-pointer rounded-lg border border-blush-oat bg-transparent px-2.5 py-2 text-xs font-semibold text-espresso-brown transition-colors hover:bg-blush-oat dark:border-roast-border dark:text-milk dark:hover:bg-roast-surface"
+                        className="relative inline-flex h-9 w-[70px] shrink-0 cursor-pointer items-center rounded-full border border-cocoa-taupe/25 bg-blush-oat/80 p-1 transition-colors duration-200 hover:border-dusty-rose focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose dark:border-roast-border dark:bg-roast-surface"
                     >
-                        {theme === 'dark' ? '☀ Light' : '☾ Dark'}
+                        {/* Sliding Thumb */}
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none h-7 w-7 rounded-full bg-espresso-brown shadow-xs transition-transform duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)] dark:bg-blush-oat ${
+                                isDark ? 'translate-x-8' : 'translate-x-0'
+                            }`}
+                        />
+
+                        {/* Sun Icon (Light slot) */}
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute left-1 flex h-7 w-7 items-center justify-center transition-colors duration-200 ${
+                                isDark ? 'text-roast-muted' : 'text-milk'
+                            }`}
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                                <circle cx="12" cy="12" r="4" />
+                                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                            </svg>
+                        </span>
+
+                        {/* Moon Icon (Dark slot) */}
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute right-1 flex h-7 w-7 items-center justify-center transition-colors duration-200 ${
+                                isDark ? 'text-espresso-brown' : 'text-cocoa-taupe'
+                            }`}
+                        >
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z" />
+                            </svg>
+                        </span>
                     </button>
 
                     <Link
                         to="/cart"
-                        className="inline-flex items-center gap-2 rounded-[10px] bg-blush-oat px-3 py-2 text-sm font-bold text-espresso-brown no-underline transition-colors hover:bg-dusty-rose hover:text-white dark:bg-roast-surface dark:text-milk dark:hover:bg-dusty-rose"
+                        aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'item' : 'items'}`}
+                        title="Cart"
+                        className="group inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-cocoa-taupe/25 bg-blush-oat/80 pl-3 pr-2 text-espresso-brown no-underline transition-colors hover:border-dusty-rose hover:bg-dusty-rose hover:text-white active:scale-95 dark:border-roast-border dark:bg-roast-surface dark:text-milk dark:hover:border-dusty-rose dark:hover:bg-dusty-rose"
                     >
-                        <span>Cart</span>
-                        <span className="rounded-full bg-espresso-brown px-2 py-0.5 text-xs text-milk dark:bg-blush-oat dark:text-espresso-brown">
+                        <svg
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            aria-hidden="true"
+                            className="h-[18px] w-[18px] shrink-0"
+                        >
+                            <path
+                                d="M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.9a1.5 1.5 0 0 0 1.46-1.15L21 7.2H6.1"
+                                stroke="currentColor"
+                                strokeWidth="1.9"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                            />
+                            <path
+                                d="M6.1 7.2H21l-1.84 7.05a1.5 1.5 0 0 1-1.46 1.15H8.8a1.5 1.5 0 0 1-1.5-1.2L6.1 7.2Z"
+                                fill="currentColor"
+                                fillOpacity="0.18"
+                            />
+                            <circle cx="9.8" cy="19.3" r="1.4" fill="currentColor" />
+                            <circle cx="17.3" cy="19.3" r="1.4" fill="currentColor" />
+                        </svg>
+                        <span className="sr-only">Cart</span>
+                        <span
+                            key={cartCount}
+                            className="animate-quick-pop inline-flex min-w-[22px] items-center justify-center rounded-full bg-espresso-brown px-1.5 py-0.5 text-xs font-bold tabular-nums text-milk transition-colors group-hover:bg-white group-hover:text-espresso-brown dark:bg-blush-oat dark:text-espresso-brown dark:group-hover:bg-white dark:group-hover:text-espresso-brown"
+                        >
                             {cartCount}
                         </span>
                     </Link>
+
                 </div>
             </div>
         </header>
