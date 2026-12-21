@@ -8,6 +8,40 @@ import { ProductModal } from '@/components/ProductModal';
 import { Spinner } from '@/components/Spinner';
 import { getDynamicCategories } from '@/utils/catalogHelpers';
 
+const useRevealOnScroll = () => {
+    const ref = useRef(null);
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        const el = ref.current;
+        if (!el) return;
+
+        const prefersReducedMotion = window.matchMedia?.(
+            '(prefers-reduced-motion: reduce)'
+        )?.matches;
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            const rafId = requestAnimationFrame(() => setIsVisible(true));
+            return () => cancelAnimationFrame(rafId);
+        }
+
+        const observer = new IntersectionObserver(
+            ([entry]) => {
+                if (entry.isIntersecting) {
+                    setIsVisible(true);
+                    observer.disconnect();
+                }
+            },
+            { threshold: 0.1, rootMargin: '0px 0px -24px 0px' }
+        );
+
+        observer.observe(el);
+        return () => observer.disconnect();
+    }, []);
+
+    return { ref, isVisible };
+};
+
 const pickBalancedHighlights = (products = [], limit = 4) => {
     const featured = products.filter((item) => item.featured);
     const pool = featured.length ? featured : products;
@@ -61,6 +95,7 @@ const HomeShelf = ({
     sectionClassName = 'pt-8 lg:pt-10',
     children,
 }) => {
+    const { ref: sectionRef, isVisible } = useRevealOnScroll();
     const trackRef = useRef(null);
     const [canPrev, setCanPrev] = useState(false);
     const [canNext, setCanNext] = useState(false);
@@ -98,7 +133,12 @@ const HomeShelf = ({
     const centerOnDesktop = itemCount > 0 && itemCount <= 3 ? 'lg:justify-center' : '';
 
     return (
-        <section className={`mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 ${sectionClassName}`}>
+        <section
+            ref={sectionRef}
+            className={`reveal-section mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-10 ${sectionClassName} ${
+                isVisible ? 'is-visible' : ''
+            }`}
+        >
             {/* Consistent Section Header */}
             <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-blush-oat pb-4 dark:border-roast-border">
                 <div>
@@ -174,7 +214,7 @@ const HomeShelf = ({
             {/* Single-Row Snap Track (4 across on desktop, 2 on mobile) */}
             <div
                 ref={trackRef}
-                className={`no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-2 sm:gap-8 ${centerOnDesktop}`}
+                className={`no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-4 pt-3 sm:gap-8 ${centerOnDesktop}`}
             >
                 {children}
             </div>
@@ -186,7 +226,7 @@ export const HomePage = () => {
     const { products, loading, error, refetch } = useProducts();
     const [selectedProduct, setSelectedProduct] = useState(null);
 
-    const { highlights: featuredPicks, totalFeatured } = useMemo(() => {
+    const { highlights: featuredPicks } = useMemo(() => {
         const featuredCount = products.filter((item) => item.featured).length;
         return pickBalancedHighlights(products, featuredCount || 4);
     }, [products]);
@@ -206,7 +246,6 @@ export const HomePage = () => {
             const fallback = items.find((p) => p.image);
             return {
                 ...cat,
-                count: items.length,
                 sampleImage: alternate?.image || fallback?.image || '',
             };
         });
@@ -260,41 +299,54 @@ export const HomePage = () => {
                     sectionClassName="pt-8 lg:pt-10"
                 >
                     {collectionCards.map((cat, index) => (
-                        <Link
+                        <div
                             key={cat.slug}
-                            to={`/menu?category=${encodeURIComponent(cat.slug)}`}
-                            style={{ '--card-delay': `${Math.min(index * 35, 180)}ms` }}
-                            className={`${shelfItemWidth} animate-product-settle group flex flex-col items-center rounded-3xl p-2 text-center no-underline transition-all duration-200 hover:-translate-y-1 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose sm:p-3`}
+                            style={{ '--card-delay': `${Math.min(index * 45, 200)}ms` }}
+                            className={`${shelfItemWidth} shelf-card`}
                         >
-                            <div className="relative mx-auto w-full max-w-[175px] sm:max-w-[215px] lg:max-w-[235px]">
-                                <div className="flex aspect-square w-full items-center justify-center rounded-full bg-blush-oat/60 p-4 ring-1 ring-espresso-brown/5 transition-all duration-300 group-hover:bg-blush-oat/90 group-hover:shadow-lg group-hover:ring-2 group-hover:ring-dusty-rose/50 sm:p-5 dark:bg-roast-surface/65 dark:ring-white/[0.06] dark:group-hover:bg-roast-surface dark:group-hover:ring-dusty-rose/55">
-                                    {cat.sampleImage && (
-                                        <ImageWithFallback
-                                            src={cat.sampleImage}
-                                            alt={cat.name}
-                                            className="product-cutout-shadow h-full w-full object-contain transition-transform duration-300 group-hover:scale-110"
-                                        />
-                                    )}
+                            <Link
+                                to={`/menu?category=${encodeURIComponent(cat.slug)}`}
+                                className="group flex h-full flex-col items-center rounded-3xl p-2 text-center no-underline transition-all duration-200 hover:-translate-y-1 active:scale-[0.96] focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose sm:p-3"
+                            >
+                                <div className="relative mx-auto aspect-square w-full max-w-[175px] sm:max-w-[215px] lg:max-w-[235px]">
+                                    {/* Out-of-Focus Ambient Bokeh Halo */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="product-depth-halo pointer-events-none absolute -inset-3 rounded-full opacity-85 transition-[transform,opacity] duration-300 group-hover:scale-110 group-hover:opacity-100"
+                                    />
+
+                                    {/* Soft Grounded Contact Shadow */}
+                                    <div
+                                        aria-hidden="true"
+                                        className="pointer-events-none absolute bottom-[10%] left-1/2 h-4 w-[50%] -translate-x-1/2 rounded-full bg-espresso-brown/15 blur-lg transition-all duration-300 group-hover:w-[42%] group-hover:opacity-70 dark:bg-black/50"
+                                    />
+
+                                    {/* Focused Cutout Image */}
+                                    <div className="relative z-10 flex h-full w-full items-center justify-center">
+                                        {cat.sampleImage && (
+                                            <ImageWithFallback
+                                                src={cat.sampleImage}
+                                                alt={cat.name}
+                                                className="product-cutout-shadow h-[90%] w-[90%] object-contain transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-2 group-hover:scale-[1.06]"
+                                            />
+                                        )}
+                                    </div>
                                 </div>
 
-                                <span className="pointer-events-none absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full border border-blush-oat bg-white/95 px-3 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] tabular-nums text-espresso-brown shadow-xs backdrop-blur-xs sm:text-[11px] dark:border-roast-border dark:bg-roast-surface/95 dark:text-roast-muted">
-                                    {cat.count} {cat.count === 1 ? 'item' : 'items'}
-                                </span>
-                            </div>
+                                <div className="mt-4 flex flex-1 flex-col items-center px-1 sm:mt-5">
+                                    <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-espresso-brown sm:text-lg lg:text-xl dark:text-milk">
+                                        {cat.name}
+                                    </h3>
 
-                            <div className="mt-6 flex flex-1 flex-col items-center px-1 sm:mt-7">
-                                <h3 className="line-clamp-2 text-base font-extrabold leading-snug text-espresso-brown sm:text-lg lg:text-xl dark:text-milk">
-                                    {cat.name}
-                                </h3>
-
-                                <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blush-oat/70 bg-white/45 px-4 py-1.5 text-xs font-semibold text-cocoa-taupe transition-colors duration-200 group-hover:border-dusty-rose/50 group-hover:bg-blush-oat/80 group-hover:text-espresso-brown dark:border-roast-border/80 dark:bg-roast-surface/65 dark:text-roast-muted dark:group-hover:border-dusty-rose/45 dark:group-hover:bg-dusty-rose/20 dark:group-hover:text-blush-oat">
-                                    <span>Explore</span>
-                                    <span className="transition-transform duration-200 group-hover:translate-x-0.5">
-                                        &rarr;
+                                    <span className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-blush-oat/70 bg-white/45 px-4 py-1.5 text-xs font-semibold text-cocoa-taupe transition-colors duration-200 group-hover:border-dusty-rose/50 group-hover:bg-blush-oat/80 group-hover:text-espresso-brown dark:border-roast-border/80 dark:bg-roast-surface/65 dark:text-roast-muted dark:group-hover:border-dusty-rose/45 dark:group-hover:bg-dusty-rose/20 dark:group-hover:text-blush-oat">
+                                        <span>Explore</span>
+                                        <span className="transition-transform duration-200 group-hover:translate-x-0.5">
+                                            &rarr;
+                                        </span>
                                     </span>
-                                </span>
-                            </div>
-                        </Link>
+                                </div>
+                            </Link>
+                        </div>
                     ))}
                 </HomeShelf>
             )}
@@ -302,11 +354,7 @@ export const HomePage = () => {
             {/* Shelf 2: Signature Highlights (all featured picks scrollable in one row) */}
             {featuredPicks.length > 0 && (
                 <HomeShelf
-                    eyebrow={
-                        totalFeatured > 0
-                            ? `${totalFeatured} Signature ${totalFeatured === 1 ? 'Pick' : 'Picks'}`
-                            : 'Handcrafted Favorites'
-                    }
+                    eyebrow="Handcrafted Favorites"
                     title="Signature Highlights"
                     linkLabel="View Full Menu"
                     linkTo="/menu"
@@ -314,7 +362,11 @@ export const HomePage = () => {
                     sectionClassName="py-12 lg:py-16"
                 >
                     {featuredPicks.map((product, index) => (
-                        <div key={product.id} className={shelfItemWidth}>
+                        <div
+                            key={product.id}
+                            style={{ '--card-delay': `${Math.min(index * 45, 200)}ms` }}
+                            className={`${shelfItemWidth} shelf-card`}
+                        >
                             <MinimalProductCard
                                 product={product}
                                 index={index}

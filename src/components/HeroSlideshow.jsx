@@ -192,7 +192,7 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
             onMouseLeave={() => setIsPaused(false)}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
-            className="relative flex h-[560px] w-full flex-col overflow-hidden bg-gradient-to-b from-[#EDE0D3] via-[#F5ECE3] to-transparent text-espresso-brown focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/50 sm:h-[620px] lg:h-[660px] xl:h-[680px] dark:from-[#211713] dark:via-[#1b1310] dark:to-transparent dark:text-milk"
+            className="relative flex min-h-[540px] w-full flex-col overflow-hidden bg-gradient-to-b from-[#EDE0D3] via-[#F5ECE3] to-transparent text-espresso-brown focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/50 sm:min-h-[595px] lg:min-h-[605px] xl:min-h-[630px] dark:from-[#211713] dark:via-[#1b1310] dark:to-transparent dark:text-milk"
         >
             {/* Subtle theme-aware spotlight behind the active product */}
             <div
@@ -200,11 +200,11 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
                 className="pointer-events-none absolute left-1/2 top-[34%] h-[420px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[radial-gradient(ellipse_at_center,rgba(255,255,255,0.72)_0%,rgba(232,216,206,0.32)_48%,transparent_72%)] sm:w-[860px] dark:bg-[radial-gradient(ellipse_at_center,rgba(205,156,140,0.16)_0%,rgba(140,94,74,0.06)_48%,transparent_72%)]"
             />
 
-            {/* Full-Bleed Depth-Stack Visual Stage */}
-            <div
-                ref={stageRef}
-                className="relative mt-3 h-[265px] w-full shrink-0 sm:mt-4 sm:h-[320px] lg:h-[360px] xl:h-[380px]"
-            >
+                        {/* Full-Bleed Depth-Stack Visual Stage */}
+                        <div
+                            ref={stageRef}
+                            className="animate-hero-stage-in relative mt-3 h-[265px] w-full shrink-0 sm:mt-4 sm:h-[320px] lg:h-[360px] xl:h-[380px]"
+                        >
                 {/* Grounded contact shadow beneath the active item */}
                 <div
                     aria-hidden="true"
@@ -247,7 +247,7 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
                                     else if (isAdjacent) setActiveIndex(idx);
                                 }}
                                 style={slideStyle}
-                                className={`${filterClass} flex h-[225px] w-[225px] items-center justify-center bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose sm:h-[285px] sm:w-[285px] lg:h-[335px] lg:w-[335px] xl:h-[360px] xl:w-[360px] ${
+                                className={`${filterClass} ${isActive ? 'group/active' : ''} flex h-[225px] w-[225px] items-center justify-center bg-transparent p-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose sm:h-[285px] sm:w-[285px] lg:h-[335px] lg:w-[335px] xl:h-[360px] xl:w-[360px] ${
                                     isActive || isAdjacent
                                         ? 'cursor-pointer'
                                         : 'cursor-default'
@@ -256,9 +256,9 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
                                 <ImageWithFallback
                                     src={displaySrc}
                                     alt={slide.name}
-                                    className={`h-full w-full object-contain transition-transform duration-300 ${
+                                    className={`h-full w-full object-contain transition-[transform,scale] duration-300 ${
                                         isActive
-                                            ? 'hero-cutout-active hover:scale-[1.04]'
+                                            ? 'animate-hero-breathe hero-cutout-active group-hover/active:scale-[1.04] group-hover/active:[animation-play-state:paused]'
                                             : 'hero-cutout-peek hover:scale-105'
                                     }`}
                                 />
@@ -277,91 +277,91 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
                     className="pointer-events-none absolute inset-y-0 right-0 z-30 hidden w-24 bg-gradient-to-l from-[#F5ECE3]/90 to-transparent sm:block dark:from-[#18110e]/85"
                 />
 
-                {/* Mobile-only stage arrows */}
+                {/* Mobile-only blended chevrons (< >) */}
                 {slides.length > 1 && (
                     <div className="sm:hidden">
                         <button
                             type="button"
                             onClick={handlePrev}
                             aria-label="Previous slide"
-                            className="absolute left-2 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/80 text-espresso-brown backdrop-blur-sm active:scale-90 dark:border-blush-oat/35 dark:bg-black/35 dark:text-milk"
+                            className="absolute left-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-transparent text-espresso-brown/45 transition-all duration-200 hover:text-espresso-brown active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/60 dark:text-milk/45 dark:hover:text-milk"
                         >
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="1.75"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
-                                className="h-4 w-4"
+                                className="h-8 w-8"
                             >
-                                <path d="M19 12H5M11 6l-6 6 6 6" />
+                                <path d="M15 18l-6-6 6-6" />
                             </svg>
                         </button>
                         <button
                             type="button"
                             onClick={handleNext}
                             aria-label="Next slide"
-                            className="absolute right-2 top-1/2 z-40 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/80 text-espresso-brown backdrop-blur-sm active:scale-90 dark:border-blush-oat/35 dark:bg-black/35 dark:text-milk"
+                            className="absolute right-1 top-1/2 z-40 flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-transparent text-espresso-brown/45 transition-all duration-200 hover:text-espresso-brown active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/60 dark:text-milk/45 dark:hover:text-milk"
                         >
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="1.75"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
-                                className="h-4 w-4"
+                                className="h-8 w-8"
                             >
-                                <path d="M5 12h14M13 6l6 6-6 6" />
+                                <path d="M9 18l6-6-6-6" />
                             </svg>
                         </button>
                     </div>
                 )}
             </div>
 
-            {/* Copy + Solo Order Now CTA; desktop arrows flank the open space beside the text */}
-            <div className="relative mx-auto flex w-full max-w-[960px] flex-1 flex-col items-center justify-between px-4 pb-6 pt-2 text-center sm:px-20 sm:pb-7 lg:pb-8">
+            {/* Top-anchored static copy + Order Now CTA, flanked by blended < > chevrons */}
+            <div className="relative mx-auto flex w-full max-w-[1160px] flex-1 flex-col items-center justify-between px-4 pb-6 pt-2 text-center sm:px-14 sm:pb-7 lg:px-16">
                 {slides.length > 1 && (
                     <>
                         <button
                             type="button"
                             onClick={handlePrev}
                             aria-label="Previous slide"
-                            className="absolute left-5 top-[38%] hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/75 text-espresso-brown backdrop-blur-sm transition-all hover:border-espresso-brown hover:bg-espresso-brown hover:text-milk active:scale-90 sm:flex lg:h-12 lg:w-12 dark:border-blush-oat/35 dark:bg-black/25 dark:text-milk dark:hover:border-blush-oat dark:hover:bg-blush-oat dark:hover:text-espresso-brown"
+                            className="absolute left-3 hidden -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-transparent p-2 text-espresso-brown/35 transition-all duration-200 hover:-translate-x-0.5 hover:text-espresso-brown active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/60 sm:top-[62px] sm:flex lg:left-4 lg:top-[63px] dark:text-milk/35 dark:hover:text-milk"
                         >
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="1.6"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
-                                className="h-5 w-5"
+                                className="h-9 w-9 lg:h-11 lg:w-11"
                             >
-                                <path d="M19 12H5M11 6l-6 6 6 6" />
+                                <path d="M15 18l-6-6 6-6" />
                             </svg>
                         </button>
                         <button
                             type="button"
                             onClick={handleNext}
                             aria-label="Next slide"
-                            className="absolute right-5 top-[38%] hidden h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full border border-espresso-brown/20 bg-white/75 text-espresso-brown backdrop-blur-sm transition-all hover:border-espresso-brown hover:bg-espresso-brown hover:text-milk active:scale-90 sm:flex lg:h-12 lg:w-12 dark:border-blush-oat/35 dark:bg-black/25 dark:text-milk dark:hover:border-blush-oat dark:hover:bg-blush-oat dark:hover:text-espresso-brown"
+                            className="absolute right-3 hidden -translate-y-1/2 cursor-pointer items-center justify-center rounded-full bg-transparent p-2 text-espresso-brown/35 transition-all duration-200 hover:translate-x-0.5 hover:text-espresso-brown active:scale-90 focus:outline-none focus-visible:ring-2 focus-visible:ring-dusty-rose/60 sm:top-[62px] sm:flex lg:right-4 lg:top-[63px] dark:text-milk/35 dark:hover:text-milk"
                         >
                             <svg
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
-                                strokeWidth="2.2"
+                                strokeWidth="1.6"
                                 strokeLinecap="round"
                                 strokeLinejoin="round"
                                 aria-hidden="true"
-                                className="h-5 w-5"
+                                className="h-9 w-9 lg:h-11 lg:w-11"
                             >
-                                <path d="M5 12h14M13 6l6 6-6 6" />
+                                <path d="M9 18l6-6-6-6" />
                             </svg>
                         </button>
                     </>
@@ -369,24 +369,22 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
 
                 <div
                     key={`meta-${currentSlide.id}`}
-                    className="animate-hero-copy flex max-w-[680px] flex-1 flex-col items-center justify-center"
+                    className="animate-hero-copy flex w-full max-w-[960px] flex-col items-center justify-start"
                 >
                     <span className="inline-block rounded-full bg-dusty-rose/20 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.16em] text-espresso-brown ring-1 ring-dusty-rose/40 dark:bg-dusty-rose/25 dark:text-blush-oat">
                         {currentSlide.category}
                     </span>
 
-                    <h1 className="mt-2.5 line-clamp-2 text-[1.75rem] font-extrabold leading-[1.08] tracking-tight sm:text-[2.35rem] lg:text-[2.85rem]">
+                    <h1 className="mt-2.5 line-clamp-2 text-balance text-[1.65rem] font-extrabold leading-[1.1] tracking-tight sm:text-[2.1rem] lg:text-[2.35rem] xl:text-[2.55rem]">
                         {currentSlide.name}
                     </h1>
 
-                    {currentSlide.description && (
-                        <p className="mt-2 line-clamp-2 max-w-[540px] text-sm leading-relaxed text-cocoa-taupe sm:text-[15px] dark:text-blush-oat/85">
-                            {currentSlide.description}
-                        </p>
-                    )}
+                    <p className="mt-2 line-clamp-2 min-h-[2.8rem] max-w-[540px] text-sm leading-relaxed text-cocoa-taupe sm:text-[15px] dark:text-blush-oat/85">
+                        {currentSlide.description || ''}
+                    </p>
                 </div>
 
-                <div className="shrink-0 pt-4">
+                <div className="mt-auto shrink-0 pt-3">
                     <button
                         type="button"
                         onClick={handleQuickOrder}
@@ -415,4 +413,4 @@ export const HeroSlideshow = ({ slides = [], onOpenModal }) => {
             </div>
         </section>
     );
-};
+};   

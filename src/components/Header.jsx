@@ -19,10 +19,6 @@ export const Header = () => {
         ? [...BASE_NAV_ITEMS, ADMIN_NAV_ITEM]
         : BASE_NAV_ITEMS;
 
-    const logoSrc = isDark
-        ? '/assets/components/logo-for-dark.png'
-        : '/assets/components/logo-for-light.png';
-
     const getNavLinkClass = ({ isActive }) =>
         `whitespace-nowrap rounded-full border px-2.5 py-1.5 text-xs font-semibold transition-all duration-200 sm:px-4 sm:py-2 sm:text-sm ${
             isActive
@@ -33,18 +29,29 @@ export const Header = () => {
     return (
         <header className="sticky top-0 z-50 border-b border-blush-oat/80 bg-milk/85 backdrop-blur-md transition-colors duration-200 dark:border-roast-border dark:bg-roast-bg/85">
             <div className="mx-auto flex max-w-[1360px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:gap-5 sm:px-6 sm:py-4 lg:px-10">
-                {/* Brand Logo */}
+                {/* Brand Logo (stacked light/dark assets prevent 1-frame blank swap on first toggle) */}
                 <Link
                     to="/"
                     className="order-1 flex items-center gap-2.5 text-espresso-brown no-underline dark:text-milk"
                 >
-                    <img
-                        src={logoSrc}
-                        alt="Dolceamaro Caffè"
-                        className={`h-10 w-10 shrink-0 scale-115 object-contain sm:h-[52px] sm:w-[52px] sm:scale-125 ${
-                            isDark ? 'mix-blend-lighten' : 'mix-blend-multiply'
-                        }`}
-                    />
+                    <span className="relative h-10 w-10 shrink-0 sm:h-[52px] sm:w-[52px]">
+                        <img
+                            src="/assets/components/logo-for-light.png"
+                            alt={isDark ? '' : 'Dolceamaro Caffè'}
+                            aria-hidden={isDark ? 'true' : undefined}
+                            className={`absolute inset-0 h-full w-full scale-115 object-contain mix-blend-multiply transition-opacity duration-300 sm:scale-125 ${
+                                isDark ? 'pointer-events-none opacity-0' : 'opacity-100'
+                            }`}
+                        />
+                        <img
+                            src="/assets/components/logo-for-dark.png"
+                            alt={isDark ? 'Dolceamaro Caffè' : ''}
+                            aria-hidden={isDark ? undefined : 'true'}
+                            className={`absolute inset-0 h-full w-full scale-115 object-contain mix-blend-lighten transition-opacity duration-300 sm:scale-125 ${
+                                isDark ? 'opacity-100' : 'pointer-events-none opacity-0'
+                            }`}
+                        />
+                    </span>
                     <span className="inline-flex flex-col items-center gap-0.5 leading-none">
                         <span className="font-serif-brand text-[1.3rem] font-bold italic tracking-[-0.01em] sm:text-[1.55rem]">
                             Dolceamaro
@@ -94,8 +101,10 @@ export const Header = () => {
                         {/* Sun Icon (Light slot) */}
                         <span
                             aria-hidden="true"
-                            className={`pointer-events-none absolute left-1 flex h-7 w-7 items-center justify-center transition-colors duration-200 ${
-                                isDark ? 'text-roast-muted' : 'text-milk'
+                            className={`pointer-events-none absolute left-1 flex h-7 w-7 items-center justify-center transition-all duration-300 ${
+                                isDark
+                                    ? 'rotate-45 scale-90 text-roast-muted opacity-70'
+                                    : 'rotate-0 scale-100 text-milk opacity-100'
                             }`}
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
@@ -107,8 +116,10 @@ export const Header = () => {
                         {/* Moon Icon (Dark slot) */}
                         <span
                             aria-hidden="true"
-                            className={`pointer-events-none absolute right-1 flex h-7 w-7 items-center justify-center transition-colors duration-200 ${
-                                isDark ? 'text-espresso-brown' : 'text-cocoa-taupe'
+                            className={`pointer-events-none absolute right-1 flex h-7 w-7 items-center justify-center transition-all duration-300 ${
+                                isDark
+                                    ? 'rotate-0 scale-100 text-espresso-brown opacity-100'
+                                    : '-rotate-45 scale-90 text-cocoa-taupe opacity-70'
                             }`}
                         >
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" className="h-3.5 w-3.5">
@@ -152,7 +163,6 @@ export const Header = () => {
                             {cartCount}
                         </span>
                     </Link>
-
                 </div>
             </div>
         </header>
